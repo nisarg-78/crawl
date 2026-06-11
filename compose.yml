@@ -1,0 +1,45 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: seo-audit-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_USER: seo
+      MYSQL_PASSWORD: seo
+      MYSQL_DATABASE: seo_audit
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  server:
+    build:
+      context: ./server
+    container_name: seo-audit-server
+    restart: unless-stopped
+    depends_on:
+      - mysql
+    environment:
+      NODE_ENV: production
+
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: seo
+      DB_PASSWORD: seo
+      DB_NAME: seo_audit
+    ports:
+      - "3000:3000"
+
+  ui:
+    build:
+      context: ./ui
+    container_name: seo-audit-ui
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "5173:80"
+
+volumes:
+  mysql_data:
